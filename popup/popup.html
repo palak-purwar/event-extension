@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>GA & MOE Event Inspector</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header>
+      <img src="../icons/icon48.png" width="32" height="32" alt="" />
+      <div>
+        <h1>GA &amp; MOE Inspector</h1>
+        <p id="status">Checking page…</p>
+      </div>
+    </header>
+
+    <button id="toggle-overlay" type="button" class="primary">
+      Turn on Inspector
+    </button>
+
+    <label class="option">
+      <input id="probe-mode" type="checkbox" />
+      Start in Probe mode
+    </label>
+
+    <section class="help">
+      <h2>How it works on the page</h2>
+      <ul>
+        <li><strong>Active</strong> — blue page border + pill at top</li>
+        <li><strong>Hover</strong> — shows predicted GTM events (◆) without clicking</li>
+        <li><strong>Probe</strong> — click to confirm events that fire (⚡)</li>
+        <li>Works inside <strong>iframes</strong> — each frame gets its own inspector bar</li>
+      </ul>
+    </section>
+
+    <p class="footnote">Full event stream → DevTools → <strong>GA &amp; MOE</strong></p>
+
+    <script src="popup.js"></script>
+  </body>
+</html>

@@ -1,0 +1,63 @@
+{
+  "manifest_version": 3,
+  "name": "GA & MOE Event Inspector",
+  "version": "2.0.0",
+  "description": "Intercept and display Google Analytics (GA4/GTM dataLayer) and MoEngage events in real time.",
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "permissions": ["storage", "activeTab", "webNavigation", "sidePanel"],
+  "host_permissions": ["<all_urls>"],
+  "action": {
+    "default_title": "GA & MOE Event Inspector",
+    "default_popup": "popup/popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png"
+    }
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content/inject.js"],
+      "run_at": "document_start",
+      "world": "MAIN",
+      "all_frames": true
+    },
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content/runtime.js", "content/bridge.js"],
+      "run_at": "document_start",
+      "all_frames": true
+    },
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content/gtm-parser.js"],
+      "run_at": "document_idle",
+      "world": "MAIN",
+      "all_frames": true
+    },
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content/runtime.js", "panel/panel-ui.js", "content/overlay.js"],
+      "css": ["content/overlay.css"],
+      "run_at": "document_idle",
+      "all_frames": true
+    }
+  ],
+  "devtools_page": "devtools/devtools.html",
+  "side_panel": {
+    "default_path": "panel/inspector.html"
+  },
+  "web_accessible_resources": [
+    {
+      "resources": ["content/overlay-shadow.css", "content/dock-panel.css", "panel/panel.css"],
+      "matches": ["<all_urls>"]
+    }
+  ]
+}

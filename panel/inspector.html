@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>GA & MOE Event Inspector</title>
+    <link rel="stylesheet" href="panel.css" />
+  </head>
+  <body>
+    <header class="toolbar">
+      <div class="toolbar-left">
+        <h1>GA &amp; MOE Event Inspector</h1>
+        <span id="status" class="status">Connecting…</span>
+      </div>
+      <div class="toolbar-right">
+        <input
+          id="search"
+          type="search"
+          placeholder="Search events…"
+          aria-label="Search events"
+        />
+        <div class="filters" role="group" aria-label="Source filters">
+          <label><input type="checkbox" data-source="GTM / dataLayer" checked /> GTM</label>
+          <label><input type="checkbox" data-source="GA4 / gtag" checked /> GA4</label>
+          <label><input type="checkbox" data-source="MoEngage" checked /> MoEngage</label>
+          <label><input type="checkbox" data-source="MoEngage / user" /> MOE User</label>
+          <label><input type="checkbox" data-trigger="interaction" checked /> Clicks</label>
+          <label><input type="checkbox" data-trigger="pageview" checked /> Page views</label>
+        </div>
+        <label class="toggle">
+          <input id="pause" type="checkbox" />
+          Pause
+        </label>
+        <button id="clear" type="button">Clear</button>
+        <button id="export" type="button">Export JSON</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="event-list-wrap">
+        <div id="empty" class="empty hidden">
+          <p>No events captured yet.</p>
+          <p class="hint">Navigate a page with GA4, GTM, or MoEngage to see live events here.</p>
+        </div>
+        <ul id="event-list" class="event-list" aria-live="polite"></ul>
+      </section>
+      <aside class="detail-pane">
+        <div class="detail-header">
+          <h2>Event detail</h2>
+          <button id="copy-json" type="button" disabled>Copy JSON</button>
+        </div>
+        <pre id="detail" class="detail">Select an event to inspect its payload.</pre>
+      </aside>
+    </main>
+
+    <script src="panel-ui.js"></script>
+    <script src="inspector.js"></script>
+  </body>
+</html>

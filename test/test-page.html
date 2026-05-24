@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>GA & MOE Inspector — Test Page</title>
+    <style>
+      * { box-sizing: border-box; }
+      body {
+        font-family: system-ui, sans-serif;
+        max-width: 720px;
+        margin: 0 auto;
+        padding: 32px 20px 80px;
+        background: #f5f7fb;
+        color: #1a1a2e;
+      }
+      h1 { margin-top: 0; }
+      section {
+        background: #fff;
+        border: 1px solid #dde3ef;
+        border-radius: 12px;
+        padding: 20px;
+        margin-bottom: 20px;
+      }
+      h2 { font-size: 16px; margin: 0 0 8px; }
+      p { color: #5c6478; font-size: 14px; margin: 0 0 14px; }
+      .cta-row { display: flex; flex-wrap: wrap; gap: 10px; }
+      button, .btn {
+        padding: 10px 16px;
+        border-radius: 8px;
+        border: none;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .primary { background: #4285f4; color: #fff; }
+      .secondary { background: #e8f0fe; color: #1967d2; }
+      .moe { background: #ff6b35; color: #fff; }
+      .ghost { background: #fff; border: 1px solid #ccd4e4; color: #333; }
+      #log {
+        font-family: Menlo, monospace;
+        font-size: 12px;
+        background: #0f1117;
+        color: #c9d1d9;
+        border-radius: 8px;
+        padding: 12px;
+        min-height: 120px;
+        white-space: pre-wrap;
+      }
+      .pass { color: #81c995; }
+      .fail { color: #f28b82; }
+      .checklist { padding-left: 18px; line-height: 1.7; font-size: 14px; }
+      code { background: #eef2fa; padding: 2px 6px; border-radius: 4px; }
+    </style>
+  </head>
+  <body>
+    <h1>GA &amp; MOE Event Inspector — Test Page</h1>
+    <p>Use this page to verify the extension overlay, hover preview, and click probe.</p>
+
+    <section>
+      <h2>1. Static GTM tag (hover should preview immediately)</h2>
+      <p>Button has <code>data-gtm-event="add_to_cart"</code> — no click needed for preview.</p>
+      <div class="cta-row">
+        <button class="primary" data-gtm-event="add_to_cart" data-gtm-category="shop">
+          Add to Cart
+        </button>
+      </div>
+    </section>
+
+    <section>
+      <h2>2. Inline GA4 gtag (static)</h2>
+      <p>onclick contains <code>gtag('event', 'buy_now')</code>.</p>
+      <div class="cta-row">
+        <button
+          class="secondary"
+          onclick="gtag('event', 'buy_now', { currency: 'USD', value: 99 })"
+        >
+          Buy Now
+        </button>
+      </div>
+    </section>
+
+    <section>
+      <h2>3. MoEngage (Moengage.track_event)</h2>
+      <p>Uses <code>Moengage</code> (real SDK casing) with <code>track_event</code> and <code>trackEvent</code>.</p>
+      <div class="cta-row">
+        <button
+          class="moe"
+          onclick="Moengage.track_event('login_click', { source: 'hero' })"
+        >
+          Login (track_event)
+        </button>
+        <button
+          class="moe"
+          id="moe-track-event-btn"
+        >
+          Sign up (trackEvent)
+        </button>
+      </div>
+    </section>
+
+    <section>
+      <h2>3b. MoEngage queue (moengage_q)</h2>
+      <p>Simulates SDK bootstrap queue before init — same path live sites use.</p>
+      <div class="cta-row">
+        <button class="moe" id="moe-queue-btn">Queued MOE event</button>
+      </div>
+
+    <section>
+      <h2>4. GTM-style dynamic click (needs Probe)</h2>
+      <p>No HTML tags — event fires via JS listener like real GTM. Hover shows empty; use Probe + click.</p>
+      <div class="cta-row">
+        <button class="ghost" id="dynamic-signup">Sign Up (dynamic)</button>
+      </div>
+    </section>
+
+    <section>
+      <h2>5. Link CTA with data-track</h2>
+      <div class="cta-row">
+        <a href="#" class="btn primary" data-track-event="newsletter_submit" data-analytics-label="footer">
+          Subscribe
+        </a>
+      </div>
+    </section>
+
+    <section>
+      <h2>Live event log (page console)</h2>
+      <div id="log">Waiting for analytics calls…</div>
+    </section>
+
+    <section>
+      <h2>Testing checklist</h2>
+      <ol class="checklist">
+        <li>Reload extension at <code>chrome://extensions</code></li>
+        <li>Open this page at <code>http://localhost:8765/test-page.html</code></li>
+        <li>Click extension icon → <strong>Turn on Inspector</strong></li>
+        <li><strong>Hover</strong> “Add to Cart” → tooltip on button shows <code>add_to_cart</code></li>
+        <li>Page has <strong>blue border</strong> + top pill when active</li>
+        <li>Enable <strong>Probe</strong>, click “Sign Up (dynamic)” → toast shows captured event</li>
+        <li>Hover “Sign Up” again → tooltip shows probed event</li>
+        <li>DevTools → <strong>GA &amp; MOE</strong> tab shows full event stream</li>
+      </ol>
+    </section>
+
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+
+      window.Moengage = {
+        track_event(name, attrs) {
+          log("Moengage.track_event", name, attrs);
+        },
+        trackEvent(name, attrs) {
+          log("Moengage.trackEvent", name, attrs);
+        },
+      };
+      // Alias some sites still use
+      window.MoEngage = window.Moengage;
+
+      window.moengage_q = window.moengage_q || [];
+      const qPush = window.moengage_q.push.bind(window.moengage_q);
+      window.moengage_q.push = function (...items) {
+        for (const item of items) {
+          if (item?.f === "track_event" || item?.f === "trackEvent") {
+            log("moengage_q", item.f, item.a?.[0]);
+          }
+        }
+        return qPush(...items);
+      };
+
+      document.getElementById("moe-track-event-btn").addEventListener("click", () => {
+        Moengage.trackEvent("signup_click", { source: "test" });
+      });
+
+      document.getElementById("moe-queue-btn").addEventListener("click", () => {
+        window.moengage_q.push({ f: "track_event", a: ["queued_purchase", { amount: 99 }] });
+        // Simulate SDK draining queue
+        Moengage.track_event("queued_purchase", { amount: 99 });
+      });
+
+      const originalPush = dataLayer.push.bind(dataLayer);
+      dataLayer.push = function (...args) {
+        log("dataLayer.push", args[0]);
+        return originalPush(...args);
+      };
+
+      document.getElementById("dynamic-signup").addEventListener("click", (e) => {
+        e.preventDefault();
+        dataLayer.push({ event: "dynamic_signup_click", label: "hero_signup" });
+      });
+
+      document.querySelector('a[data-track-event]').addEventListener("click", (e) => {
+        e.preventDefault();
+        gtag("event", "newsletter_submit", { label: "footer" });
+      });
+
+      function log(label, ...rest) {
+        const line = `[${new Date().toLocaleTimeString()}] ${label}: ${JSON.stringify(rest.length === 1 ? rest[0] : rest)}`;
+        const el = document.getElementById("log");
+        el.textContent = (el.textContent === "Waiting for analytics calls…" ? "" : el.textContent + "\n") + line;
+        console.log(line);
+      }
+
+      log("Test page ready — analytics mocks initialized");
+    </script>
+  </body>
+</html>

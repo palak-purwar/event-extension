@@ -1,0 +1,63 @@
+:host {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2147483647;
+  pointer-events: auto;
+  display: none;
+}
+
+:host([data-open="true"]) {
+  display: block;
+}
+
+.gmi-dock-panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: #0f1117;
+  border-top: 2px solid #4285f4;
+  box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.45);
+}
+
+.gmi-dock-chrome {
+  flex-shrink: 0;
+  display: flex;
+  align-items: stretch;
+  border-bottom: 1px solid #2b3240;
+  background: #171a22;
+}
+
+.gmi-dock-resize {
+  flex: 1;
+  height: 8px;
+  cursor: ns-resize;
+  background: linear-gradient(to bottom, #2b3240, #1f2430);
+}
+
+.gmi-dock-resize:hover {
+  background: linear-gradient(to bottom, #4285f4, #2b3240);
+}
+
+.gmi-dock-close {
+  flex-shrink: 0;
+  background: #1f2430;
+  border: none;
+  border-left: 1px solid #2b3240;
+  color: #e8ecf1;
+  padding: 0 14px;
+  cursor: pointer;
+  font: 600 11px/1 system-ui, sans-serif;
+}
+
+.gmi-dock-close:hover {
+  color: #8ab4ff;
+  background: #1a2744;
+}
+
+.gmi-dock-inspector-host {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}

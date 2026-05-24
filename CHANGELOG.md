@@ -1,0 +1,28 @@
+# Changelog
+
+All notable changes to **GA & MOE Event Inspector** are documented here.
+
+## [2.0.0] — 2026-05-24
+
+First versioned release.
+
+### Added
+- On-page **hover inspector** with CTA tooltips and draggable/hideable top bar
+- **Probe mode** — click CTAs to capture fired GTM / GA4 / MoEngage events
+- Probe results anchored to the clicked element; last-probe banner fallback
+- **Docked page inspector** (bottom half of viewport) with full filters, Clear, Export
+- Shared **panel UI** (`panel-ui.js`) used by DevTools, side panel, and page dock
+- Click probe event → open inspector with that event selected
+- DevTools-first flow: uses GA & MOE DevTools tab when already open
+- MOE page-view detection improvements and multi-source event badges
+
+### Fixed
+- Probe tooltip persisting over the inspector when dock opens
+- Chrome blocking extension pages in iframes (inline panel UI instead)
+- Event list desync from shared array reference between background and panel
+- Stale dock panel connections after reconnect
+
+### Technical
+- Manifest V3, Chrome extension service worker event buffer (500 events/tab)
+- Content scripts: inject (MAIN), bridge, overlay, gtm-parser
+- DevTools panel + optional side panel inspector
