@@ -2,6 +2,20 @@
 
 All notable changes to **GA & MOE Event Inspector** are documented here.
 
+## [2.1.13] — 2026-05-21
+
+Probe panel reliability and CSV test suite.
+
+### Added
+- **Test Suite** tab in popup with CSV expectations upload, session runner, and HTML report
+- Event matcher (`panel/event-match.js`) for pass/fail validation against captured events
+
+### Fixed
+- Probe session events no longer reset when re-arming on hover or click
+- Relay duplicate ingestion and legitimate repeat commerce events (e.g. multi-add to cart)
+- Occurrence bucketing merges MOE + GTM rows for the same fire while keeping separate product adds
+- Probe panel lists newest events first
+
 ## [2.0.0] — 2026-05-24
 
 First versioned release.
