@@ -20,6 +20,10 @@
       }
     }
 
+    if (typeof p.eventName === "string" && p.eventName) return p.eventName;
+    if (Array.isArray(p.args) && typeof p.args[0] === "string" && p.via === "sdk") return p.args[0];
+    if (Array.isArray(p.args) && typeof p.args[1] === "string" && p.via === "sdk") return p.args[1];
+
     if (typeof p.name === "string" && p.name) return p.name;
     if (typeof p.event === "string" && p.event) return p.event;
     if (typeof p.en === "string" && p.en) return p.en;
@@ -43,6 +47,16 @@
       );
     }
     if (tag === "GTM") return source.startsWith("GTM");
+    if (tag === "SEG") return source.startsWith("Segment");
+    if (tag === "AMP") return source.startsWith("Amplitude");
+    if (tag === "MP") return source.startsWith("Mixpanel");
+    if (tag === "PH") return source.startsWith("PostHog");
+    if (tag === "META") return source.startsWith("Meta Pixel");
+    if (tag === "ADOBE") return source.startsWith("Adobe Launch");
+    if (tag === "RS") return source.startsWith("RudderStack");
+    if (tag === "SP") return source.startsWith("Snowplow");
+    if (tag === "OTHER") return source === "Other / network";
+    if (tag === "CUSTOM") return source.startsWith("Custom /");
     return source.toLowerCase().includes(tag.toLowerCase());
   }
 

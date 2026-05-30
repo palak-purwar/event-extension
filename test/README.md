@@ -57,7 +57,7 @@ Upload a CSV of expected events/params in the extension popup (**Test Suite** ta
 | `test_id` | yes | Groups related assertions (e.g. `1`, `2`) |
 | `step_name` | no | Label shown in UI ("Click Buy Now") |
 | `event_name` | yes | Expected event name |
-| `source` | no | `GTM`, `GA4`, `MoEngage`, or blank = any |
+| `source` | no | `GTM`, `GA4`, `MoEngage`, `SEG`, `AMP`, `MP`, `PH`, `META`, `ADOBE`, `RS`, `SP`, `OTHER`, `CUSTOM`, or blank = any |
 | `param_key` | no | Param to verify; blank = event existence only |
 | `param_value` | no | Expected value; blank = key exists only |
 | `required` | no | `yes` or `no` (default `yes`) |

@@ -48,6 +48,8 @@
     return out;
   }
 
+  window.__GMI_REGISTRY__?.init(emit, cloneSafe);
+
   function extractEventName(entry) {
     if (!entry || typeof entry !== "object") return null;
 
@@ -424,145 +426,8 @@
     installMoeAutomatedEventsHook();
   }
 
-  function extractMoeEventsFromJson(obj, out, depth = 0) {
-    if (!obj || typeof obj !== "object" || depth > 8) return out;
-
-    if (typeof obj.event_name === "string") out.push(obj.event_name);
-    if (typeof obj.eventName === "string") out.push(obj.eventName);
-    if (typeof obj.e_name === "string") out.push(obj.e_name);
-    if (typeof obj.e_n === "string") out.push(obj.e_n);
-    if (typeof obj.name === "string" && (obj.attributes || obj.properties || obj.event_attrs || obj.type === "event")) {
-      out.push(obj.name);
-    }
-
-    for (const key of ["actions", "events", "ViewsInfo", "viewsInfo", "data", "payload", "batch"]) {
-      if (Array.isArray(obj[key])) {
-        for (const item of obj[key]) extractMoeEventsFromJson(item, out, depth + 1);
-      }
-    }
-
-    if (depth < 4) {
-      for (const val of Object.values(obj)) {
-        if (val && typeof val === "object") extractMoeEventsFromJson(val, out, depth + 1);
-      }
-    }
-    return out;
-  }
-
-  async function bodyToText(body) {
-    if (body == null) return "";
-    if (typeof body === "string") return body;
-    if (body instanceof URLSearchParams) return body.toString();
-    if (body instanceof ArrayBuffer) return new TextDecoder().decode(body);
-    if (body instanceof FormData) {
-      const chunks = [];
-      for (const [key, value] of body.entries()) {
-        chunks.push(`${key}=${typeof value === "string" ? value : "[binary]"}`);
-      }
-      return chunks.join("&");
-    }
-    if (typeof Blob !== "undefined" && body instanceof Blob) {
-      try {
-        return await body.text();
-      } catch {
-        return "";
-      }
-    }
-    try {
-      return String(body);
-    } catch {
-      return "";
-    }
-  }
-
-  function parseMoeNetworkText(text) {
-    if (!text) return [];
-    const names = [];
-    try {
-      const json = JSON.parse(text);
-      if (Array.isArray(json)) {
-        for (const item of json) extractMoeEventsFromJson(item, names);
-      } else {
-        extractMoeEventsFromJson(json, names);
-      }
-    } catch {
-      for (const m of text.matchAll(/"event_name"\s*:\s*"([^"\\]+)"/g)) names.push(m[1]);
-      for (const m of text.matchAll(/"eventName"\s*:\s*"([^"\\]+)"/g)) names.push(m[1]);
-      for (const m of text.matchAll(/"e_n"\s*:\s*"([^"\\]+)"/g)) names.push(m[1]);
-      for (const m of text.matchAll(/event_name=([^&]+)/g)) names.push(decodeURIComponent(m[1]));
-    }
-    return [...new Set(names.filter(Boolean))];
-  }
-
-  function parseMoeNetworkBody(body) {
-    if (!body) return [];
-    if (typeof body === "string" || body instanceof URLSearchParams || body instanceof ArrayBuffer) {
-      let text = "";
-      if (typeof body === "string") text = body;
-      else if (body instanceof URLSearchParams) text = body.toString();
-      else text = new TextDecoder().decode(body);
-      return parseMoeNetworkText(text);
-    }
-    return [];
-  }
-
-  async function parseMoeNetworkBodyAsync(body) {
-    const text = await bodyToText(body);
-    return parseMoeNetworkText(text);
-  }
-
-  function isMoEngageUrl(url) {
-    return /moengage\.com|webengage\.com/i.test(url);
-  }
-
-  function parseCollectUrl(rawUrl) {
-    try {
-      const url = new URL(rawUrl, location.href);
-      const host = url.hostname;
-      if (!/google-analytics\.com|analytics\.google\.com|googletagmanager\.com|doubleclick\.net/.test(host)) {
-        return null;
-      }
-      const en = url.searchParams.get("en") || url.searchParams.get("event");
-      if (en) return { source: "GA4 / network", kind: en, payload: { url: url.pathname + url.search } };
-
-      // POST body sometimes url-encoded in beacon
-      return null;
-    } catch {
-      return null;
-    }
-  }
-
-  function parseBodyForEvents(body) {
-    if (!body) return [];
-    const text = typeof body === "string" ? body : "";
-    const events = [];
-    const enMatch = text.match(/(?:^|&|;)en=([^&;]+)/);
-    if (enMatch) events.push(decodeURIComponent(enMatch[1].replace(/\+/g, " ")));
-    return events;
-  }
-
   function emitNetworkHit(rawUrl, body) {
-    if (isMoEngageUrl(rawUrl)) {
-      const names = parseMoeNetworkBody(body);
-      for (const name of names) {
-        emit("MoEngage", name, { via: "network", url: rawUrl, eventName: name });
-      }
-      if (names.length === 0 && (body instanceof FormData || (typeof Blob !== "undefined" && body instanceof Blob))) {
-        parseMoeNetworkBodyAsync(body).then((asyncNames) => {
-          for (const name of asyncNames) {
-            emit("MoEngage", name, { via: "network", url: rawUrl, eventName: name });
-          }
-        });
-      }
-      if (!/google-analytics|googletagmanager|doubleclick/i.test(rawUrl)) return;
-    }
-
-    const parsed = parseCollectUrl(rawUrl);
-    if (parsed) emit(parsed.source, parsed.kind, parsed.payload);
-
-    for (const name of parseBodyForEvents(body)) {
-      emit("GA4 / network", name, { url: rawUrl, via: "body" });
-    }
+    window.__GMI_REGISTRY__?.emitNetworkHit(rawUrl, body);
   }
 
   function installNetworkHooks() {
@@ -609,15 +474,19 @@
   installGaHook();
   installMoEngageHook();
   installNetworkHooks();
+  window.__GMI_REGISTRY__?.installAll();
 
   setInterval(() => {
     rewrapDataLayer();
     scanForMoEngageInstances();
+    window.__GMI_REGISTRY__?.rescan();
   }, 2000);
 
   window.addEventListener("load", () => {
     rewrapDataLayer();
     installMoEngageHook();
     scanForMoEngageInstances();
+    window.__GMI_REGISTRY__?.installAll();
+    window.__GMI_REGISTRY__?.rescan();
   });
 })();

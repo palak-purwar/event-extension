@@ -12,6 +12,16 @@
           <label><input type="checkbox" data-source="GA4 / gtag" checked /> GA4</label>
           <label><input type="checkbox" data-source="MoEngage" checked /> MoEngage</label>
           <label><input type="checkbox" data-source="MoEngage / user" /> MOE User</label>
+          <label><input type="checkbox" data-source="Segment" checked /> Segment</label>
+          <label><input type="checkbox" data-source="Amplitude" checked /> Amplitude</label>
+          <label><input type="checkbox" data-source="Mixpanel" checked /> Mixpanel</label>
+          <label><input type="checkbox" data-source="PostHog" checked /> PostHog</label>
+          <label><input type="checkbox" data-source="Meta Pixel" checked /> Meta</label>
+          <label><input type="checkbox" data-source="Adobe Launch" checked /> Adobe</label>
+          <label><input type="checkbox" data-source="RudderStack" checked /> Rudder</label>
+          <label><input type="checkbox" data-source="Snowplow" checked /> Snowplow</label>
+          <label><input type="checkbox" data-source="Custom" checked /> Custom</label>
+          <label><input type="checkbox" data-source="Other / network" /> Other</label>
           <label><input type="checkbox" data-trigger="interaction" checked /> Clicks</label>
           <label><input type="checkbox" data-trigger="pageview" checked /> Page views</label>
         </div>
@@ -24,7 +34,7 @@
       <section class="event-list-wrap">
         <div id="empty" class="empty hidden">
           <p>No events captured yet.</p>
-          <p class="hint">Navigate a page with GA4, GTM, or MoEngage to see live events here.</p>
+          <p class="hint">Navigate a page with GA4, GTM, MoEngage, Segment, or other analytics to see live events here.</p>
         </div>
         <ul id="event-list" class="event-list" aria-live="polite"></ul>
       </section>
@@ -79,7 +89,20 @@
       selectedId: null,
       paused: false,
       search: "",
-      sources: new Set(["GTM / dataLayer", "GA4 / gtag", "MoEngage"]),
+      sources: new Set([
+        "GTM / dataLayer",
+        "GA4 / gtag",
+        "MoEngage",
+        "Segment",
+        "Amplitude",
+        "Mixpanel",
+        "PostHog",
+        "Meta Pixel",
+        "Adobe Launch",
+        "RudderStack",
+        "Snowplow",
+        "Custom",
+      ]),
       triggers: new Set(["interaction", "pageview"]),
       portConnected: false,
     };
@@ -216,11 +239,21 @@
     }
 
     function eventMatchesSourceFilter(source) {
-      if (state.sources.has(source)) return true;
-      if (state.sources.has("MoEngage") && source === "MoEngage") return true;
-      if (state.sources.has("MoEngage / user") && source === "MoEngage / user") return true;
-      if (state.sources.has("GTM / dataLayer") && source.startsWith("GTM")) return true;
-      if (state.sources.has("GA4 / gtag") && (source.startsWith("GA4") || source.startsWith("GA /"))) return true;
+      for (const key of state.sources) {
+        if (key === "MoEngage / user") {
+          if (source === "MoEngage / user") return true;
+          continue;
+        }
+        if (key === "Other / network") {
+          if (source === "Other / network") return true;
+          continue;
+        }
+        if (key === "GTM / dataLayer" && source.startsWith("GTM")) return true;
+        if (key === "GA4 / gtag" && (source.startsWith("GA4") || source.startsWith("GA /"))) return true;
+        if (key === "MoEngage" && source === "MoEngage") return true;
+        if (key === "Custom" && source.startsWith("Custom /")) return true;
+        if (source.startsWith(key)) return true;
+      }
       return false;
     }
 
@@ -261,13 +294,24 @@
 
     function sourceMatchesShort(fullSource, shortTag) {
       if (!shortTag) return true;
-      if (shortTag === "MOE") return fullSource.startsWith("MoEngage");
-      if (shortTag === "GA4" || shortTag === "GA") {
+      const tag = String(shortTag).toUpperCase();
+      if (tag === "MOE") return fullSource.startsWith("MoEngage");
+      if (tag === "GA4" || tag === "GA") {
         return fullSource.startsWith("GA4") || fullSource.startsWith("GA /");
       }
-      if (shortTag === "GTM") return fullSource.startsWith("GTM");
-      if (shortTag === "NET") return fullSource.includes("network");
-      return fullSource.includes(shortTag);
+      if (tag === "GTM") return fullSource.startsWith("GTM");
+      if (tag === "NET") return fullSource.includes("network");
+      if (tag === "SEG") return fullSource.startsWith("Segment");
+      if (tag === "AMP") return fullSource.startsWith("Amplitude");
+      if (tag === "MP") return fullSource.startsWith("Mixpanel");
+      if (tag === "PH") return fullSource.startsWith("PostHog");
+      if (tag === "META") return fullSource.startsWith("Meta Pixel");
+      if (tag === "ADOBE") return fullSource.startsWith("Adobe Launch");
+      if (tag === "RS") return fullSource.startsWith("RudderStack");
+      if (tag === "SP") return fullSource.startsWith("Snowplow");
+      if (tag === "OTHER") return fullSource === "Other / network";
+      if (tag === "CUSTOM") return fullSource.startsWith("Custom /");
+      return fullSource.toLowerCase().includes(shortTag.toLowerCase());
     }
 
     function resolveEvent(selection) {
@@ -313,8 +357,18 @@
     function badgeClass(source) {
       if (source.startsWith("GTM")) return "gtm";
       if (source.startsWith("GA4") || source.startsWith("GA /")) return "ga4";
-      if (source === "MoEngage / user") return "moe-user";
-      return "moe";
+      if (source.startsWith("MoEngage")) return source === "MoEngage / user" ? "moe-user" : "moe";
+      if (source.startsWith("Segment")) return "segment";
+      if (source.startsWith("Amplitude")) return "amplitude";
+      if (source.startsWith("Mixpanel")) return "mixpanel";
+      if (source.startsWith("PostHog")) return "posthog";
+      if (source.startsWith("Meta Pixel")) return "meta";
+      if (source.startsWith("Adobe Launch")) return "adobe";
+      if (source.startsWith("RudderStack")) return "rudderstack";
+      if (source.startsWith("Snowplow")) return "snowplow";
+      if (source.startsWith("Custom /")) return "custom";
+      if (source === "Other / network") return "other";
+      return "vendor";
     }
 
     function formatTime(timestamp) {
@@ -346,6 +400,10 @@
           return p.args[0].event_name || p.args[0].eventName || p.args[0].name || kind;
         }
       }
+
+      if (typeof p.eventName === "string" && p.eventName) return p.eventName;
+      if (Array.isArray(p.args) && typeof p.args[0] === "string" && p.via === "sdk") return p.args[0];
+      if (Array.isArray(p.args) && typeof p.args[1] === "string" && p.via === "sdk") return p.args[1];
 
       if (typeof p.name === "string" && p.name) return p.name;
       if (typeof p.event === "string" && p.event) return p.event;

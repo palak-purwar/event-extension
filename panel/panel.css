@@ -191,6 +191,53 @@ button:disabled {
   color: var(--muted);
 }
 
+.badge.segment {
+  background: rgba(73, 196, 181, 0.18);
+  color: #7ee8dc;
+}
+
+.badge.amplitude {
+  background: rgba(24, 119, 242, 0.18);
+  color: #8ab4ff;
+}
+
+.badge.mixpanel {
+  background: rgba(120, 86, 255, 0.18);
+  color: #b8a4ff;
+}
+
+.badge.posthog {
+  background: rgba(245, 78, 0, 0.18);
+  color: #ffb088;
+}
+
+.badge.meta {
+  background: rgba(24, 119, 242, 0.18);
+  color: #8ab4ff;
+}
+
+.badge.adobe {
+  background: rgba(255, 0, 0, 0.15);
+  color: #ff8a8a;
+}
+
+.badge.rudderstack,
+.badge.snowplow,
+.badge.vendor {
+  background: rgba(154, 164, 178, 0.18);
+  color: var(--muted);
+}
+
+.badge.custom {
+  background: rgba(255, 193, 7, 0.18);
+  color: #ffd866;
+}
+
+.badge.other {
+  background: rgba(108, 117, 125, 0.18);
+  color: #adb5bd;
+}
+
 .event-main {
   min-width: 0;
 }

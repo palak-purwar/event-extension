@@ -2,6 +2,17 @@
 
 All notable changes to **GA & MOE Event Inspector** are documented here.
 
+## [2.2.0] — 2026-05-21
+
+Universal multi-vendor event capture.
+
+### Added
+- Pluggable hook registry (`content/hooks/`) for SDK and network interception
+- SDK hooks: Segment, Amplitude, Mixpanel, PostHog, Meta Pixel, Adobe Launch, RudderStack, Snowplow, Heap, TikTok, Pinterest, LinkedIn, Hotjar
+- Network parsers for major vendor endpoints plus generic **Other / network** fallback
+- Auto-heuristic wrapping for custom globals (`Custom / {name}`) with `track`, `capture`, or `logEvent`
+- New source filters and badge colors in DevTools / dock inspector
+
 ## [2.1.13] — 2026-05-21
 
 Probe panel reliability and CSV test suite.

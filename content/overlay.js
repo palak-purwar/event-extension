@@ -24,6 +24,8 @@ const INTERNAL_EVENTS = new Set([
   "config",
   "set",
   "consent",
+  "init",
+  "js",
 ]);
 
 const MOE_METHOD_KINDS = new Set([
@@ -970,6 +972,10 @@ function fallbackStyles() {
     ".gmi-tag.gtm{background:rgba(52,168,83,.22);color:#81c995}",
     ".gmi-tag.ga4{background:rgba(66,133,244,.22);color:#8ab4ff}",
     ".gmi-tag.moe{background:rgba(255,107,53,.22);color:#ffb899}",
+    ".gmi-tag.segment{background:rgba(73,196,181,.22);color:#7ee8dc}",
+    ".gmi-tag.amplitude,.gmi-tag.meta{background:rgba(66,133,244,.22);color:#8ab4ff}",
+    ".gmi-tag.custom{background:rgba(255,193,7,.22);color:#ffd866}",
+    ".gmi-tag.other,.gmi-tag.vendor{background:rgba(108,117,125,.22);color:#adb5bd}",
     ".gmi-tooltip-empty{font-size:11px;color:#9aa4b2;font-style:italic}",
     ".gmi-probe-banner{pointer-events:auto;position:fixed;bottom:16px;right:16px;width:min(92vw,340px);max-height:min(50vh,360px);padding:12px;background:#12151c;border:1px solid #4285f4;border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.55);color:#e8ecf1;z-index:2147483647;overflow:hidden;display:flex;flex-direction:column;gap:8px}",
     ".gmi-probe-banner-dragging{cursor:grabbing;user-select:none}",
@@ -1553,6 +1559,7 @@ function extractMoeEventName(payload) {
 function isMoeUserEvent(event) {
   const source = event.source || "";
   if (source === "MoEngage / user") return true;
+  if (/\/ user$/.test(source)) return true;
 
   const p = event.detail || event.payload || {};
   if (p.category === "user") return true;
@@ -1575,6 +1582,10 @@ function eventDisplayName(event) {
     if (moeName) return moeName;
     if (kind === "track_page_view" || kind === "trackPageView") return "page_view";
   }
+
+  if (typeof p.eventName === "string" && p.eventName) return p.eventName;
+  if (Array.isArray(p.args) && typeof p.args[0] === "string" && p.via === "sdk") return p.args[0];
+  if (Array.isArray(p.args) && typeof p.args[1] === "string" && p.via === "sdk") return p.args[1];
 
   if (kind && !INTERNAL_EVENTS.has(kind) && !MOE_METHOD_KINDS.has(kind)) return kind;
 
@@ -2091,10 +2102,18 @@ function isUsefulEvent(event) {
 function sourcePriority(source = "") {
   if (source.startsWith("GA4 / gtag")) return 1;
   if (source === "MoEngage") return 2;
-  if (source.startsWith("GTM")) return 3;
-  if (source.startsWith("GA4 / network")) return 4;
-  if (source.startsWith("GA /")) return 5;
-  return 6;
+  if (source.startsWith("Segment") && !source.includes("network")) return 3;
+  if (source.startsWith("Amplitude") && !source.includes("network")) return 3;
+  if (source.startsWith("Mixpanel") && !source.includes("network")) return 3;
+  if (source.startsWith("PostHog") && !source.includes("network")) return 3;
+  if (source.startsWith("Meta Pixel") && !source.includes("network")) return 3;
+  if (source.startsWith("Custom /")) return 4;
+  if (source.startsWith("GTM")) return 5;
+  if (source.startsWith("GA4 / network")) return 8;
+  if (source.startsWith("GA /")) return 9;
+  if (source.includes("network")) return 10;
+  if (source === "Other / network") return 11;
+  return 7;
 }
 
 function canonicalEventName(event) {
@@ -2156,15 +2175,26 @@ function shortTagPriority(tag) {
   if (tag === "GA4") return 1;
   if (tag === "GA") return 2;
   if (tag === "MOE") return 3;
-  if (tag.startsWith("GTM")) return 4;
-  if (tag === "NET") return 5;
-  return 6;
+  if (tag === "SEG" || tag === "AMP" || tag === "MP" || tag === "PH" || tag === "META") return 4;
+  if (tag === "CUSTOM") return 5;
+  if (tag.startsWith("GTM")) return 6;
+  if (tag === "NET") return 9;
+  if (tag === "OTHER") return 10;
+  return 7;
 }
 
 function tagClassForShort(tag) {
   if (tag.startsWith("GTM")) return "gtm";
   if (tag === "GA4" || tag === "GA" || tag === "NET") return "ga4";
   if (tag === "MOE") return "moe";
+  if (tag === "SEG") return "segment";
+  if (tag === "AMP") return "amplitude";
+  if (tag === "MP") return "mixpanel";
+  if (tag === "PH") return "posthog";
+  if (tag === "META") return "meta";
+  if (tag === "ADOBE" || tag === "RS" || tag === "SP") return "vendor";
+  if (tag === "CUSTOM") return "custom";
+  if (tag === "OTHER") return "other";
   return "none";
 }
 
@@ -3322,6 +3352,15 @@ function tagClass(source) {
   if (source.startsWith("GTM")) return "gtm";
   if (source.startsWith("GA4") || source.startsWith("GA /")) return "ga4";
   if (source.startsWith("MoEngage")) return "moe";
+  if (source.startsWith("Segment")) return "segment";
+  if (source.startsWith("Amplitude")) return "amplitude";
+  if (source.startsWith("Mixpanel")) return "mixpanel";
+  if (source.startsWith("PostHog")) return "posthog";
+  if (source.startsWith("Meta Pixel")) return "meta";
+  if (source.startsWith("Adobe Launch")) return "adobe";
+  if (source.startsWith("Custom /")) return "custom";
+  if (source === "Other / network") return "other";
+  if (source.includes("network")) return "vendor";
   return "none";
 }
 
@@ -3329,8 +3368,22 @@ function shortSource(source) {
   if (source.startsWith("GTM")) return source.includes("predicted") ? "GTM*" : "GTM";
   if (source.startsWith("GA4")) return "GA4";
   if (source.startsWith("GA /")) return "GA";
-  if (source.includes("network")) return "NET";
   if (source.startsWith("MoEngage")) return "MOE";
+  if (source.startsWith("Segment")) return "SEG";
+  if (source.startsWith("Amplitude")) return "AMP";
+  if (source.startsWith("Mixpanel")) return "MP";
+  if (source.startsWith("PostHog")) return "PH";
+  if (source.startsWith("Meta Pixel")) return "META";
+  if (source.startsWith("Adobe Launch")) return "ADOBE";
+  if (source.startsWith("RudderStack")) return "RS";
+  if (source.startsWith("Snowplow")) return "SP";
+  if (source.startsWith("TikTok Pixel")) return "TT";
+  if (source.startsWith("Pinterest")) return "PIN";
+  if (source.startsWith("LinkedIn Insight")) return "LI";
+  if (source.startsWith("Hotjar")) return "HJ";
+  if (source.startsWith("Custom /")) return "CUSTOM";
+  if (source === "Other / network") return "OTHER";
+  if (source.includes("network")) return "NET";
   return "TAG";
 }
 
