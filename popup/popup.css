@@ -1,5 +1,5 @@
 body {
-  width: 300px;
+  width: 360px;
   margin: 0;
   padding: 16px;
   font-family: "SF Pro Text", "Segoe UI", system-ui, sans-serif;
@@ -12,7 +12,7 @@ header {
   display: flex;
   gap: 10px;
   align-items: center;
-  margin-bottom: 16px;
+  margin-bottom: 12px;
 }
 
 h1 {
@@ -34,6 +34,39 @@ h1 {
   content: "● ";
 }
 
+.tabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.tab {
+  flex: 1;
+  padding: 8px 10px;
+  border: 1px solid #2b3240;
+  border-radius: 8px;
+  background: #1a1f28;
+  color: #c9d1d9;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tab.active {
+  border-color: #4285f4;
+  color: #8ab4ff;
+  background: #1a2744;
+}
+
+.tab-panel {
+  display: none;
+}
+
+.tab-panel.active {
+  display: block;
+}
+
 .primary {
   width: 100%;
   padding: 11px 14px;
@@ -44,10 +77,9 @@ h1 {
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
-  transition: background 0.15s;
 }
 
-.primary:hover {
+.primary:hover:not(:disabled) {
   background: #5a95f5;
 }
 
@@ -55,8 +87,32 @@ h1 {
   background: #1a472a;
 }
 
-.primary.on:hover {
-  background: #236b3a;
+.primary:disabled,
+.secondary:disabled,
+.ghost:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.secondary,
+.ghost {
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.secondary {
+  border: 1px solid #2b3240;
+  background: #1f2430;
+  color: #e8ecf1;
+}
+
+.ghost {
+  border: 1px solid transparent;
+  background: transparent;
+  color: #9aa4b2;
 }
 
 .option {
@@ -100,4 +156,198 @@ h1 {
   font-size: 11px;
   color: #9aa4b2;
   text-align: center;
+}
+
+.test-convert {
+  margin-bottom: 12px;
+  border: 1px solid #2b3240;
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 11px;
+}
+
+.test-convert summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: #8ab4ff;
+}
+
+.test-convert-note {
+  margin: 8px 0 10px;
+  color: #9aa4b2;
+  line-height: 1.5;
+}
+
+.test-copy-status {
+  margin: 8px 0 0;
+  color: #81c995;
+  font-size: 11px;
+}
+
+.test-drop {
+  border: 1px dashed #3d4654;
+  border-radius: 10px;
+  padding: 16px 12px;
+  text-align: center;
+  color: #9aa4b2;
+  font-size: 12px;
+  margin-bottom: 10px;
+}
+
+.test-drop.dragover {
+  border-color: #4285f4;
+  background: rgba(66, 133, 244, 0.08);
+}
+
+.test-hint {
+  margin: 8px 0 0;
+  font-size: 10px;
+  color: #7d8796;
+}
+
+.file-label {
+  color: #8ab4ff;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.test-error {
+  color: #f28b82;
+  font-size: 11px;
+  white-space: pre-wrap;
+  margin: 0 0 10px;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.test-preview {
+  margin-bottom: 10px;
+  font-size: 11px;
+}
+
+.test-preview-title {
+  margin: 0 0 6px;
+  color: #81c995;
+}
+
+.test-preview table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.test-preview th,
+.test-preview td {
+  border-bottom: 1px solid #2b3240;
+  padding: 4px 6px;
+  text-align: left;
+}
+
+.test-preview-more {
+  margin: 6px 0 0;
+  color: #9aa4b2;
+}
+
+.test-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0;
+}
+
+.test-actions .primary,
+.test-actions .secondary,
+.test-actions .ghost {
+  flex: 1;
+  min-width: 90px;
+}
+
+.test-summary {
+  margin: 8px 0;
+}
+
+.test-progress-wrap {
+  height: 6px;
+  background: #1f2430;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.test-progress-bar {
+  height: 100%;
+  width: 0;
+  background: linear-gradient(90deg, #34a853, #4285f4);
+  transition: width 0.25s ease;
+}
+
+.test-counts {
+  margin: 6px 0 0;
+  font-size: 11px;
+  color: #9aa4b2;
+}
+
+.test-results {
+  list-style: none;
+  margin: 0 0 10px;
+  padding: 0;
+  max-height: 220px;
+  overflow: auto;
+  border: 1px solid #2b3240;
+  border-radius: 8px;
+}
+
+.test-row {
+  display: grid;
+  grid-template-columns: 20px 1fr auto;
+  gap: 8px;
+  align-items: start;
+  padding: 8px 10px;
+  border-bottom: 1px solid #1f2430;
+  font-size: 11px;
+}
+
+.test-row:last-child {
+  border-bottom: none;
+}
+
+.test-row.status-pass {
+  background: rgba(52, 168, 83, 0.08);
+}
+
+.test-row.status-fail {
+  background: rgba(242, 139, 130, 0.08);
+}
+
+.test-row.status-pending {
+  color: #9aa4b2;
+}
+
+.test-row-icon {
+  font-weight: 700;
+}
+
+.test-row.status-pass .test-row-icon {
+  color: #81c995;
+}
+
+.test-row.status-fail .test-row-icon {
+  color: #f28b82;
+}
+
+.test-row-main code {
+  font-size: 10px;
+}
+
+.test-row-param {
+  display: block;
+  color: #9aa4b2;
+  margin-top: 2px;
+}
+
+.test-row-status {
+  text-transform: uppercase;
+  font-size: 9px;
+  font-weight: 700;
+  color: #9aa4b2;
 }

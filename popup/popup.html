@@ -14,27 +14,81 @@
       </div>
     </header>
 
-    <button id="toggle-overlay" type="button" class="primary">
-      Turn on Inspector
-    </button>
+    <nav class="tabs" role="tablist">
+      <button type="button" class="tab active" data-tab="inspector" role="tab">Inspector</button>
+      <button type="button" class="tab" data-tab="tests" role="tab">Test Suite</button>
+    </nav>
 
-    <label class="option">
-      <input id="probe-mode" type="checkbox" />
-      Start in Probe mode
-    </label>
+    <section id="panel-inspector" class="tab-panel active" role="tabpanel">
+      <button id="toggle-overlay" type="button" class="primary">
+        Turn on Inspector
+      </button>
 
-    <section class="help">
-      <h2>How it works on the page</h2>
-      <ul>
-        <li><strong>Active</strong> — blue page border + pill at top</li>
-        <li><strong>Hover</strong> — shows predicted GTM events (◆) without clicking</li>
-        <li><strong>Probe</strong> — click to confirm events that fire (⚡)</li>
-        <li>Works inside <strong>iframes</strong> — each frame gets its own inspector bar</li>
-      </ul>
+      <label class="option">
+        <input id="probe-mode" type="checkbox" />
+        Start in Probe mode
+      </label>
+
+      <section class="help">
+        <h2>How it works on the page</h2>
+        <ul>
+          <li><strong>Active</strong> — blue page border + pill at top</li>
+          <li><strong>Hover</strong> — shows predicted GTM events (◆) without clicking</li>
+          <li><strong>Probe</strong> — click to confirm events that fire (⚡)</li>
+          <li>Works inside <strong>iframes</strong> — each frame gets its own inspector bar</li>
+        </ul>
+      </section>
+
+      <p class="footnote">Full event stream → DevTools → <strong>GA &amp; MOE</strong></p>
     </section>
 
-    <p class="footnote">Full event stream → DevTools → <strong>GA &amp; MOE</strong></p>
+    <section id="panel-tests" class="tab-panel" role="tabpanel" hidden>
+      <details class="test-convert">
+        <summary>Convert your events sheet → test CSV</summary>
+        <p class="test-convert-note">
+          Copy the prompt below into ChatGPT, Claude, or Cursor, attach your master events sheet, then upload the converted CSV here.
+        </p>
+        <div class="test-actions">
+          <button id="test-copy-prompt" type="button" class="secondary">Copy conversion prompt</button>
+        </div>
+        <p id="test-copy-status" class="test-copy-status hidden"></p>
+      </details>
 
+      <div id="test-drop" class="test-drop">
+        <p>Drop CSV here or <label class="file-label"><input id="test-file" type="file" accept=".csv,text/csv" hidden />browse</label></p>
+        <p class="test-hint">Needs columns: <code>test_id</code>, <code>event_name</code> — see <code>test/test-expectations.sample.csv</code></p>
+      </div>
+      <p id="test-parse-error" class="test-error hidden"></p>
+
+      <div id="test-preview" class="test-preview hidden"></div>
+
+      <label class="option">
+        <input id="test-clear-events" type="checkbox" />
+        Clear event buffer on start
+      </label>
+
+      <div class="test-actions">
+        <button id="test-start" type="button" class="primary" disabled>Start test</button>
+        <button id="test-stop" type="button" class="secondary" disabled>Stop</button>
+      </div>
+
+      <div id="test-summary" class="test-summary hidden">
+        <div class="test-progress-wrap">
+          <div id="test-progress-bar" class="test-progress-bar"></div>
+        </div>
+        <p id="test-counts" class="test-counts"></p>
+      </div>
+
+      <ul id="test-results" class="test-results"></ul>
+
+      <div class="test-actions">
+        <button id="test-export" type="button" class="secondary" disabled>Export report</button>
+        <button id="test-report" type="button" class="secondary" disabled>View full report</button>
+        <button id="test-reset" type="button" class="ghost" disabled>Reset</button>
+      </div>
+    </section>
+
+    <script src="test-suite.js"></script>
     <script src="popup.js"></script>
   </body>
 </html>

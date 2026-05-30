@@ -1,0 +1,8 @@
+test_id,step_name,event_name,source,param_key,param_value,required
+1,Click Buy Now,buy_now,GA4,currency,USD,yes
+1,Click Buy Now,buy_now,GA4,value,99,yes
+2,MOE login,login_click,MoEngage,source,hero,yes
+3,Sign Up dynamic,dynamic_signup_click,GTM,label,hero_signup,yes
+4,Newsletter,newsletter_submit,GA4,label,footer,yes
+5,Signup trackEvent,signup_click,MoEngage,source,test,yes
+6,Static GTM tag (click),add_to_cart,GTM,category,shop,no

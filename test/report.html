@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>GA & MOE Test Report</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #0f1117;
+        --surface: #171a22;
+        --border: #2b3240;
+        --text: #e8ecf1;
+        --muted: #9aa4b2;
+        --pass: #81c995;
+        --fail: #f28b82;
+        font-family: "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+        font-size: 13px;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        padding: 24px;
+        background: var(--bg);
+        color: var(--text);
+      }
+
+      header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 16px;
+        margin-bottom: 20px;
+      }
+
+      h1 {
+        margin: 0 0 6px;
+        font-size: 20px;
+      }
+
+      .meta {
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      button {
+        background: #1f2430;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        color: var(--text);
+        padding: 8px 14px;
+        cursor: pointer;
+        font: inherit;
+      }
+
+      button:hover {
+        border-color: #4285f4;
+      }
+
+      .summary {
+        display: flex;
+        gap: 16px;
+        margin-bottom: 16px;
+        flex-wrap: wrap;
+      }
+
+      .chip {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        padding: 6px 12px;
+        font-size: 12px;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        overflow: hidden;
+      }
+
+      th,
+      td {
+        padding: 10px 12px;
+        border-bottom: 1px solid var(--border);
+        text-align: left;
+        vertical-align: top;
+      }
+
+      th {
+        background: #12151c;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--muted);
+      }
+
+      tr:last-child td {
+        border-bottom: none;
+      }
+
+      .status-pass { color: var(--pass); font-weight: 700; }
+      .status-fail { color: var(--fail); font-weight: 700; }
+      .status-pending { color: var(--muted); }
+      .status-skip { color: var(--muted); }
+
+      .empty {
+        padding: 40px;
+        text-align: center;
+        color: var(--muted);
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div>
+        <h1>CSV Test Report</h1>
+        <p id="meta" class="meta">Loading…</p>
+      </div>
+      <button id="refresh" type="button">Refresh</button>
+    </header>
+
+    <div id="summary" class="summary"></div>
+    <div id="table-wrap"></div>
+
+    <script src="report.js"></script>
+  </body>
+</html>

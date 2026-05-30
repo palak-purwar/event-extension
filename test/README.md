@@ -30,9 +30,10 @@ python3 -m http.server 8765 --directory test
 ### Probe
 | Action | Expected |
 |--------|----------|
-| Click **Probe** in pill | Crosshair cursor, hint text changes |
-| Click **Sign Up (dynamic)** | Toast "Captured: dynamic_signup_click" |
-| Hover **Sign Up** again | Tooltip shows probed event with ⚡ |
+| Click **Probe** in pill | Crosshair cursor — **hover or click** a CTA to arm probe |
+| Click **Sign Up (dynamic)** | Captured events shown live on the CTA |
+| Navigate via probed link | Landing page shows panel: **From “…”**, route, events, **× dismiss** |
+| Hover same CTA again | Tooltip shows probed event with ⚡ (persists after page reload / back navigation) |
 
 ### Turn off
 Click **Off** in pill → border, stripe, and pill all disappear.
@@ -44,3 +45,56 @@ Click **Off** in pill → border, stripe, and pill all disappear.
 | No UI after toggle | Reload the test page |
 | Tooltip not showing | Ensure inspector pill is visible (active) |
 | Probe captures nothing | Reload page so inject.js hooks attach first |
+
+## CSV Test Suite
+
+Upload a CSV of expected events/params in the extension popup (**Test Suite** tab), interact with the page manually, and see pass/fail results as events are captured.
+
+### CSV columns
+
+| Column | Required | Description |
+|--------|----------|-------------|
+| `test_id` | yes | Groups related assertions (e.g. `1`, `2`) |
+| `step_name` | no | Label shown in UI ("Click Buy Now") |
+| `event_name` | yes | Expected event name |
+| `source` | no | `GTM`, `GA4`, `MoEngage`, or blank = any |
+| `param_key` | no | Param to verify; blank = event existence only |
+| `param_value` | no | Expected value; blank = key exists only |
+| `required` | no | `yes` or `no` (default `yes`) |
+
+Sample file: [`test-expectations.sample.csv`](test-expectations.sample.csv)
+
+### Manual test on localhost
+
+1. Run the server (see Quick start) and open `http://localhost:8765/test-page.html`
+2. Reload the extension
+3. Extension icon → **Test Suite** tab → upload `test-expectations.sample.csv`
+4. Click **Start test**
+5. On the page, perform these actions (enable **Probe** for dynamic buttons):
+
+| test_id | Action on test page |
+|---------|---------------------|
+| 1 | Click **Buy Now** |
+| 2 | Click **Login (track_event)** |
+| 3 | Click **Sign up (trackEvent)** |
+| 4 | Enable Probe → click **Sign Up (dynamic)** |
+| 5 | Click **Subscribe** link |
+| 6 | Hover **Add to Cart** (static tag — may need probe click if only hover fires) |
+
+6. Reopen popup to see live results (popup closes when you click the page)
+7. **Export report** or **View full report** for details
+
+### Tips
+
+- Events captured **before** Start test are ignored
+- First matching capture passes each row
+- Inspector overlay is optional; capture works without it
+- Use dot notation for nested params (e.g. `ecommerce.item_id`)
+- **GA via GTM:** use `GTM` as source (not `GA4`) when events fire through dataLayer — the extension treats `GA4` expectations as matching GTM too, but `GTM` is clearer
+- **Convert your sheet:** popup → Test Suite → **Convert your events sheet → test CSV** → Copy conversion prompt
+
+### While a test is running
+
+- **Extension icon badge** shows live progress (e.g. `6/25`) on the toolbar
+- **Green pill** on the page (bottom-left, same **GA & MOE** pill) shows `GA & MOE · 6/25` while a test runs — persists after page reload until you stop the test
+- Reopen the popup anytime for the full checklist

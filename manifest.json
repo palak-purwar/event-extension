@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "GA & MOE Event Inspector",
-  "version": "2.0.0",
+  "version": "2.1.13",
   "description": "Intercept and display Google Analytics (GA4/GTM dataLayer) and MoEngage events in real time.",
   "icons": {
     "16": "icons/icon16.png",
